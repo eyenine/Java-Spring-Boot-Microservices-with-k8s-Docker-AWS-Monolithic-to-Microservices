@@ -1,0 +1,15 @@
+.git/
+.gitignore
+.mvn/
+mvnw
+mvnw.cmd
+*.md
+src/
+pom.xml
+target/classes/
+target/test-classes/
+target/maven-archiver/
+target/maven-status/
+target/generated-sources/
+target/*.original
+

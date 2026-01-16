@@ -1,0 +1,81 @@
+version: "3.9"
+
+services:
+  postgres:
+    container_name: postgres_container
+    image: postgres:15
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Eyenineiit2002
+      POSTGRES_DB: app_db
+      PGDATA: /data/postgres
+    volumes:
+      - postgres_data:/data/postgres
+    ports:
+      - "5432:5432"
+    networks:
+      - postgres_net
+
+  pgadmin:
+    container_name: pgadmin_container
+    image: dpage/pgadmin4:latest
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    networks:
+      - postgres_net
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+
+  zipkin:
+    container_name: zipkin_container
+    image: openzipkin/zipkin:latest
+    restart: unless-stopped
+    ports:
+      - "9411:9411"
+    networks:
+      - postgres_net
+    environment:
+      - STORAGE_TYPE=mem
+    # Uncomment below if you want to persist traces to a database
+    # depends_on:
+    #   - postgres
+    # environment:
+    #   - STORAGE_TYPE=postgres
+    #   - POSTGRES_DB=zipkin
+    #   - POSTGRES_USER=postgres
+    #   - POSTGRES_PASSWORD=Eyenineiit2002
+    #   - POSTGRES_HOST=postgres
+
+  rabbitmq:
+    container_name: rabbitmq_container
+    image: rabbitmq:3-management
+    restart: unless-stopped
+    ports:
+      - "5672:5672"   # AMQP port
+      - "15672:15672" # Management UI port
+    networks:
+      - postgres_net
+    environment:
+      - RABBITMQ_DEFAULT_USER=admin
+      - RABBITMQ_DEFAULT_PASS=admin
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+networks:
+  postgres_net:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  pgadmin_data:
+  rabbitmq_data:
+
+
+

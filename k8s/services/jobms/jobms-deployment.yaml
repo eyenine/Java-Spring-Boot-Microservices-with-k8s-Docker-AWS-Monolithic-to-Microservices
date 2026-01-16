@@ -1,0 +1,85 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jobms
+  namespace: microservices
+  labels:
+    app: jobms
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: jobms
+  template:
+    metadata:
+      labels:
+        app: jobms
+    spec:
+      containers:
+      - name: jobms
+        image: eyenine/jobms:latest
+        ports:
+        - containerPort: 8082
+        env:
+        - name: SPRING_PROFILES_ACTIVE
+          valueFrom:
+            configMapKeyRef:
+              name: microservices-config
+              key: SPRING_PROFILES_ACTIVE
+        - name: SPRING_DATASOURCE_URL
+          value: "jdbc:postgresql://postgres.microservices.svc.cluster.local:5432/job"
+        - name: SPRING_DATASOURCE_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secret
+              key: POSTGRES_USER
+        - name: SPRING_DATASOURCE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secret
+              key: POSTGRES_PASSWORD
+        - name: EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE
+          valueFrom:
+            configMapKeyRef:
+              name: microservices-config
+              key: EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE
+        - name: SPRING_CONFIG_IMPORT
+          valueFrom:
+            configMapKeyRef:
+              name: microservices-config
+              key: SPRING_CONFIG_IMPORT
+        - name: MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: microservices-config
+              key: MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT
+        - name: JOBMS_URL
+          value: "http://jobms.microservices.svc.cluster.local:8082"
+        - name: COMPANIMS_URL
+          value: "http://companyms.microservices.svc.cluster.local:8081"
+        - name: REVIEWMS_URL
+          value: "http://reviewms.microservices.svc.cluster.local:8083"
+        startupProbe:
+          httpGet:
+            path: /actuator/health
+            port: 8082
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 30
+        livenessProbe:
+          httpGet:
+            path: /actuator/health
+            port: 8082
+          initialDelaySeconds: 180
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /actuator/health
+            port: 8082
+          initialDelaySeconds: 120
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3

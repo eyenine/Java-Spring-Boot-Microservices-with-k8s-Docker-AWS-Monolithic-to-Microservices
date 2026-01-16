@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service-reg
+  namespace: microservices
+  labels:
+    app: service-reg
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: service-reg
+  template:
+    metadata:
+      labels:
+        app: service-reg
+    spec:
+      containers:
+      - name: service-reg
+        image: eyenine/service-reg:latest
+        ports:
+        - containerPort: 8761
+        env:
+        - name: SPRING_PROFILES_ACTIVE
+          valueFrom:
+            configMapKeyRef:
+              name: eureka-config
+              key: SPRING_PROFILES_ACTIVE
+        - name: EUREKA_CLIENT_REGISTER_WITH_EUREKA
+          valueFrom:
+            configMapKeyRef:
+              name: eureka-config
+              key: EUREKA_CLIENT_REGISTER_WITH_EUREKA
+        - name: EUREKA_CLIENT_FETCH_REGISTRY
+          valueFrom:
+            configMapKeyRef:
+              name: eureka-config
+              key: EUREKA_CLIENT_FETCH_REGISTRY
+        livenessProbe:
+          httpGet:
+            path: /actuator/health
+            port: 8761
+          initialDelaySeconds: 60
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /actuator/health
+            port: 8761
+          initialDelaySeconds: 40
+          periodSeconds: 10
+          timeoutSeconds: 5

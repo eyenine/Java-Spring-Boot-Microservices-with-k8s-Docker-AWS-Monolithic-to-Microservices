@@ -1,0 +1,20 @@
+# Example override file for local development
+# Copy this to docker-compose.override.yml and modify as needed
+# docker-compose.override.yml is automatically loaded by docker-compose
+
+version: '3.8'
+
+services:
+  # Override environment variables for local development
+  companyms:
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      # Add any local overrides here
+
+  reviewms:
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+
+  jobms:
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
